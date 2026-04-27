@@ -12,6 +12,11 @@ const PublicPage = () => {
   }, []);
 
   const fetchData = async () => {
+    if (!supabase) {
+      console.error("Supabase client não configurado.");
+      setLoading(false);
+      return;
+    }
     try {
       const { data: companyData } = await supabase.from('company_info').select('*').single();
       const { data: servicesData } = await supabase.from('services').select('*').eq('is_active', true).order('created_at', { ascending: true });
@@ -28,6 +33,14 @@ const PublicPage = () => {
   if (loading) return (
     <div className="min-h-screen bg-[#071218] flex items-center justify-center">
       <div className="w-16 h-16 border-t-2 border-l-2 border-[#D4AF37] rounded-full animate-spin"></div>
+    </div>
+  );
+
+  if (!supabase) return (
+    <div className="min-h-screen bg-[#071218] text-white flex flex-col items-center justify-center p-8 text-center">
+      <h1 className="text-3xl font-bold text-red-500 mb-4">Faltam as Variáveis de Ambiente!</h1>
+      <p className="text-xl">Você esqueceu de adicionar as chaves do Supabase na aba "Environment Variables" da Vercel.</p>
+      <p className="mt-4 text-gray-400">Por favor, adicione <strong>VITE_SUPABASE_URL</strong> e <strong>VITE_SUPABASE_ANON_KEY</strong> e faça o Redeploy.</p>
     </div>
   );
 
